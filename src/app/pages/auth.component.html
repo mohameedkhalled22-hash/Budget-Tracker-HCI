@@ -1,0 +1,129 @@
+
+    <div class="auth-layout">
+
+      <section class="welcome">
+
+        <h2>Budget Tracker</h2>
+
+        <div>
+          <h1>Make every pound count.</h1>
+
+          <p>
+            Track your income, plan expenses,<br>
+            and reach your savings goals.
+          </p>
+        </div>
+
+      </section>
+
+      <section class="auth-right">
+
+        <form
+          class="card auth-form"
+          [formGroup]="form"
+          (ngSubmit)="submit()">
+
+          <h1>
+            {{ register ? 'Create an account' : 'Welcome back' }}
+          </h1>
+
+          <p>
+            {{ register
+              ? 'Start managing your personal finances.'
+              : 'Log in to manage your budget.' }}
+          </p>
+
+          <label *ngIf="register">
+            Full name
+
+            <input
+              formControlName="name"
+              placeholder="Enter your name">
+          </label>
+
+          <label>
+            Email
+
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="example@email.com">
+          </label>
+
+          <small
+            class="error"
+            *ngIf="form.controls.email.touched &&
+                   form.controls.email.invalid">
+
+            Enter a valid email address.
+
+          </small>
+
+          <label>
+            Password
+
+            <input
+              type="password"
+              formControlName="password"
+              placeholder="At least 6 characters">
+          </label>
+
+          <small
+            class="error"
+            *ngIf="form.controls.password.touched &&
+                   form.controls.password.invalid">
+
+            Password must contain at least 6 characters.
+
+          </small>
+
+          <label *ngIf="register">
+            Confirm password
+
+            <input
+              type="password"
+              formControlName="confirm">
+          </label>
+
+          <p class="error" *ngIf="error">
+            {{ error }}
+          </p>
+
+          <button
+            mat-flat-button
+            class="primary"
+            type="submit"
+            [disabled]="busy">
+
+            {{ register ? 'Create account' : 'Log in' }}
+
+          </button>
+
+          <p>
+
+            {{ register
+              ? 'Already have an account?'
+              : 'New here?' }}
+
+            <a [routerLink]="register ? '/login' : '/register'">
+
+              {{ register ? 'Log in' : 'Register' }}
+
+            </a>
+
+          </p>
+
+          <small *ngIf="auth.demo">
+
+            Demo mode: use any valid email and a sample
+            password (6+ characters). Do not use a real
+            password.
+
+          </small>
+
+        </form>
+
+      </section>
+
+    </div>
+  

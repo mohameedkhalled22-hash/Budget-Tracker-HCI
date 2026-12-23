@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.angular/
+.firebase/
+.firebaserc
+# Dependencies
+node_modules/
+
+# Build and cache
+dist/
+.angular/
+.firebase/
+
+# Backup files
+src_backup/
+component-backup-*/
+*.zip
+
+# Temporary scripts
+split-components.cjs
+
+# Environment and credentials
+.env
+.env.*
+firebase-debug.log*

@@ -1,0 +1,289 @@
+
+    <app-page-header
+      title="Savings Goals"
+      subtitle="Create financial goals and track your progress.">
+    </app-page-header>
+
+    <p *ngIf="error" class="error">
+      {{error}}
+    </p>
+
+    <!-- Summary Cards -->
+    <div class="metrics">
+
+      <mat-card class="card metric">
+        <mat-card-content>
+          <span>Total saved</span>
+          <strong>
+            {{saved | currency:'EGP':'code'}}
+          </strong>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="card metric">
+        <mat-card-content>
+          <span>Target amount</span>
+          <strong>
+            {{target | currency:'EGP':'code'}}
+          </strong>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <div class="split">
+
+      <!-- Create / Edit Goal -->
+      <mat-card class="card">
+
+        <mat-card-header>
+          <mat-card-title>
+            {{editing ? 'Edit goal' : 'Create a savings goal'}}
+          </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <form [formGroup]="form" (ngSubmit)="save()">
+
+            <!-- Goal Name -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Goal name</mat-label>
+
+              <input
+                matInput
+                formControlName="name"
+                placeholder="e.g. New laptop">
+
+              <mat-error
+                *ngIf="form.controls.name.hasError('required')">
+                Enter a goal name.
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Target Amount -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Target amount (EGP)</mat-label>
+
+              <input
+                matInput
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="target">
+
+              <mat-error *ngIf="form.controls.target.invalid">
+                Enter a positive target amount.
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Amount Saved -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Amount saved (EGP)</mat-label>
+
+              <input
+                matInput
+                type="number"
+                min="0"
+                step="0.01"
+                formControlName="saved">
+
+              <mat-error *ngIf="form.controls.saved.invalid">
+                Enter a nonnegative amount.
+              </mat-error>
+            </mat-form-field>
+
+            <!-- Target Date - Angular Material Calendar -->
+            <mat-form-field appearance="outline" class="full-width">
+
+              <mat-label>Target date</mat-label>
+
+              <input
+                matInput
+                [matDatepicker]="picker"
+                [formControl]="datePicker"
+                (dateChange)="updateDate($event.value)"
+                placeholder="Choose a date">
+
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="picker">
+              </mat-datepicker-toggle>
+
+              <mat-datepicker #picker></mat-datepicker>
+
+            </mat-form-field>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                [disabled]="busy">
+
+                {{busy ? 'Saving...' : 'Save goal'}}
+
+              </button>
+
+              <button
+                *ngIf="editing"
+                mat-stroked-button
+                type="button"
+                (click)="reset()">
+
+                Cancel edit
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Active Savings Goals -->
+      <mat-card class="card">
+
+        <mat-card-header>
+          <mat-card-title>
+            Active savings goals
+          </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="goal-item" *ngFor="let g of goals">
+
+            <div class="line">
+
+              <strong>{{g.name}}</strong>
+
+              <span>
+                {{g.saved | currency:'EGP':'code'}}
+                /
+                {{g.target | currency:'EGP':'code'}}
+              </span>
+
+            </div>
+
+            <!-- Progress Bar -->
+            <mat-progress-bar
+              mode="determinate"
+              [value]="pct(g)"
+              [color]="pct(g) >= 100 ? 'primary' : 'accent'">
+            </mat-progress-bar>
+
+            <small>
+
+              {{pct(g) | number:'1.0-0'}}% complete
+
+              <span *ngIf="g.date">
+                · Target: {{g.date | date:'dd MMM yyyy'}}
+              </span>
+
+            </small>
+
+            <!-- Goal Actions -->
+            <div class="goal-actions">
+
+              <button
+                mat-stroked-button
+                color="primary"
+                (click)="add(g)">
+
+                Add savings
+
+              </button>
+
+              <span>
+
+                <button
+                  mat-button
+                  color="primary"
+                  (click)="edit(g)">
+
+                  Edit
+
+                </button>
+
+                <button
+                  mat-button
+                  color="warn"
+                  (click)="remove(g)">
+
+                  Delete
+
+                </button>
+
+              </span>
+
+            </div>
+
+            <!-- Add Savings Contribution -->
+            <form
+              *ngIf="adding === g.id"
+              [formGroup]="contribution"
+              (ngSubmit)="deposit(g)"
+              class="contribution">
+
+              <mat-form-field appearance="outline" class="full-width">
+
+                <mat-label>Amount to add (EGP)</mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  formControlName="amount">
+
+                <mat-error
+                  *ngIf="contribution.controls.amount.invalid">
+
+                  Enter a positive amount.
+
+                </mat-error>
+
+              </mat-form-field>
+
+              <div class="form-actions">
+
+                <button
+                  mat-raised-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="busy">
+
+                  Confirm
+
+                </button>
+
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="adding=''">
+
+                  Cancel
+
+                </button>
+
+              </div>
+
+            </form>
+
+            <mat-divider></mat-divider>
+
+          </div>
+
+          <p *ngIf="!goals.length">
+            No savings goals yet.
+          </p>
+
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+  

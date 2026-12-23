@@ -1,0 +1,259 @@
+
+    <app-page-header
+      title="Dashboard"
+      subtitle="Welcome back! Here is your monthly financial overview.">
+    </app-page-header>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+
+    <!-- Financial Metrics -->
+    <div class="metrics">
+
+      <mat-card class="metric-card">
+        <mat-card-content>
+          <span>Total balance</span>
+          <strong>{{ income - expenses | currency:'EGP':'code' }}</strong>
+          <small>Income minus expenses this month</small>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card">
+        <mat-card-content>
+          <span>Monthly income</span>
+          <strong class="positive">
+            {{ income | currency:'EGP':'code' }}
+          </strong>
+          <a mat-button color="primary" routerLink="/income">
+            View income
+          </a>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="metric-card">
+        <mat-card-content>
+          <span>Monthly expenses</span>
+          <strong class="negative">
+            {{ expenses | currency:'EGP':'code' }}
+          </strong>
+          <a mat-button color="primary" routerLink="/expenses">
+            View expenses
+          </a>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- Charts and Budget Overview -->
+    <div class="two-col">
+
+      <!-- Income vs Expenses -->
+      <mat-card class="section-card">
+        <mat-card-header>
+          <mat-card-title>Income vs. expenses</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="chart">
+
+            <div class="chart-col">
+              <span>{{ income | currency:'EGP':'code' }}</span>
+
+              <div class="chart-track">
+                <div
+                  class="chart-bar"
+                  [style.height.%]="bar(income)"
+                ></div>
+              </div>
+
+              <b>Income</b>
+            </div>
+
+            <div class="chart-col">
+              <span>{{ expenses | currency:'EGP':'code' }}</span>
+
+              <div class="chart-track">
+                <div
+                  class="chart-bar expense-bar"
+                  [style.height.%]="bar(expenses)"
+                ></div>
+              </div>
+
+              <b>Expenses</b>
+            </div>
+
+          </div>
+
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Budget Overview -->
+      <mat-card class="section-card">
+
+        <mat-card-header>
+          <mat-card-title>Budget overview</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div
+            *ngFor="let b of monthlyBudgets"
+            class="progress-item"
+          >
+
+            <div class="line">
+              <strong>{{ b.category }}</strong>
+
+              <small>
+                {{ spending(b) | currency:'EGP':'code' }}
+                /
+                {{ b.limit | currency:'EGP':'code' }}
+              </small>
+            </div>
+
+            <mat-progress-bar
+              mode="determinate"
+              [value]="pct(b)"
+              [color]="spending(b) > b.limit ? 'warn' : 'primary'"
+            ></mat-progress-bar>
+
+          </div>
+
+          <p *ngIf="!monthlyBudgets.length">
+            No budgets for this month.
+          </p>
+
+          <a mat-button color="primary" routerLink="/budgets">
+            Manage budgets
+          </a>
+
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <!-- Savings Goals -->
+    <mat-card class="section-card">
+
+      <mat-card-header>
+        <mat-card-title>Savings goals</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <div
+          *ngFor="let g of goals"
+          class="progress-item"
+        >
+
+          <div class="line">
+            <strong>{{ g.name }}</strong>
+
+            <span>
+              {{ g.saved | currency:'EGP':'code' }}
+              /
+              {{ g.target | currency:'EGP':'code' }}
+            </span>
+          </div>
+
+          <mat-progress-bar
+            mode="determinate"
+            color="primary"
+            [value]="goalPct(g)"
+          ></mat-progress-bar>
+
+        </div>
+
+        <p *ngIf="!goals.length">No goals yet.</p>
+
+        <a mat-button color="primary" routerLink="/goals">
+          Manage goals
+        </a>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Recent Transactions -->
+    <mat-card class="section-card">
+
+      <mat-card-header>
+        <mat-card-title>Recent transactions</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <div class="table-wrap">
+
+          <table mat-table [dataSource]="recent">
+
+            <!-- Description -->
+            <ng-container matColumnDef="description">
+              <th mat-header-cell *matHeaderCellDef>
+                Description
+              </th>
+
+              <td mat-cell *matCellDef="let t">
+                {{ t.description }}
+              </td>
+            </ng-container>
+
+            <!-- Category -->
+            <ng-container matColumnDef="category">
+              <th mat-header-cell *matHeaderCellDef>
+                Category
+              </th>
+
+              <td mat-cell *matCellDef="let t">
+                {{ t.category }}
+              </td>
+            </ng-container>
+
+            <!-- Amount -->
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef>
+                Amount
+              </th>
+
+              <td
+                mat-cell
+                *matCellDef="let t"
+                [class.danger]="t.type === 'expense'"
+                [class.positive]="t.type === 'income'"
+              >
+                {{ t.type === 'expense' ? '-' : '+' }}
+                {{ t.amount | currency:'EGP':'code' }}
+              </td>
+            </ng-container>
+
+            <!-- Date -->
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>
+                Date
+              </th>
+
+              <td mat-cell *matCellDef="let t">
+                {{ t.date | date:'dd MMM yyyy' }}
+              </td>
+            </ng-container>
+
+            <tr
+              mat-header-row
+              *matHeaderRowDef="displayedColumns"
+            ></tr>
+
+            <tr
+              mat-row
+              *matRowDef="let row; columns: displayedColumns"
+            ></tr>
+
+          </table>
+
+        </div>
+
+        <p *ngIf="!recent.length">
+          No transactions yet.
+        </p>
+
+      </mat-card-content>
+    </mat-card>
+  

@@ -1,0 +1,52 @@
+
+
+    .full-width {
+      width: 100%;
+    }
+
+    .form-actions,
+    .goal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .goal-item {
+      margin-bottom: 24px;
+    }
+
+    .goal-item mat-progress-bar {
+      margin: 14px 0;
+    }
+
+    .goal-item small {
+      color: #64748b;
+    }
+
+    .contribution {
+      margin-top: 20px;
+      padding: 16px;
+      background: #f5f8f6;
+      border-radius: 8px;
+    }
+
+    mat-divider {
+      margin-top: 20px;
+    }
+
+    .metric mat-card-content > span {
+      display: block;
+      margin-bottom: 10px;
+      color: #64748b;
+    }
+
+    .metric mat-card-content > strong {
+      display: block;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+  

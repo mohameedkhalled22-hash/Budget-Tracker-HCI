@@ -1,0 +1,180 @@
+
+    <app-page-header
+      title="Budgets"
+      subtitle="Set monthly category limits and monitor your spending.">
+    </app-page-header>
+
+    <p *ngIf="error" class="error">{{error}}</p>
+
+    <mat-form-field appearance="outline" class="full-width month-picker">
+      <mat-label>View month</mat-label>
+      <input matInput type="month" [formControl]="month">
+    </mat-form-field>
+
+    <div class="metrics">
+
+      <mat-card class="card metric">
+        <mat-card-content>
+          <span>Total budget</span>
+          <strong>{{limit | currency:'EGP':'code'}}</strong>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="card metric">
+        <mat-card-content>
+          <span>Budget used</span>
+          <strong>{{used | currency:'EGP':'code'}}</strong>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="card metric">
+        <mat-card-content>
+          <span>Remaining</span>
+          <strong>{{limit-used | currency:'EGP':'code'}}</strong>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+
+    <div class="split">
+
+      <!-- Create / Edit Budget -->
+      <mat-card class="card">
+
+        <mat-card-header>
+          <mat-card-title>
+            {{editing ? 'Edit budget' : 'Create a budget'}}
+          </mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <form [formGroup]="form" (ngSubmit)="save()">
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Category</mat-label>
+
+              <mat-select formControlName="category">
+                <mat-option value="">Select category</mat-option>
+
+                <mat-option *ngFor="let c of categories" [value]="c">
+                  {{c}}
+                </mat-option>
+              </mat-select>
+
+              <mat-error *ngIf="form.controls.category.hasError('required')">
+                Select a category.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Monthly limit (EGP)</mat-label>
+
+              <input
+                matInput
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="limit">
+
+              <mat-error *ngIf="form.controls.limit.invalid">
+                Enter a positive budget limit.
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Month</mat-label>
+
+              <input
+                matInput
+                type="month"
+                formControlName="month">
+            </mat-form-field>
+
+            <p *ngIf="error" class="error">{{error}}</p>
+
+            <div class="form-actions">
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                [disabled]="busy">
+
+                {{busy ? 'Saving...' : 'Save budget'}}
+
+              </button>
+
+              <button
+                *ngIf="editing"
+                mat-stroked-button
+                type="button"
+                (click)="reset()">
+
+                Cancel edit
+              </button>
+            </div>
+
+          </form>
+
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Monthly Budgets -->
+      <mat-card class="card">
+
+        <mat-card-header>
+          <mat-card-title>Your monthly budgets</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+
+          <div class="progress-item" *ngFor="let b of visible">
+
+            <div class="line">
+              <strong>{{b.category}}</strong>
+
+              <span>
+                {{spending(b) | currency:'EGP':'code'}}
+                /
+                {{b.limit | currency:'EGP':'code'}}
+              </span>
+            </div>
+
+            <mat-progress-bar
+              mode="determinate"
+              [value]="pct(b)"
+              [color]="spending(b) > b.limit ? 'warn' : 'primary'">
+            </mat-progress-bar>
+
+            <div class="line">
+
+              <small>
+                {{b.limit-spending(b) | currency:'EGP':'code'}}
+                remaining
+              </small>
+
+              <span>
+                <button mat-button color="primary" (click)="edit(b)">
+                  Edit
+                </button>
+
+                <button mat-button color="warn" (click)="remove(b)">
+                  Delete
+                </button>
+              </span>
+
+            </div>
+
+            <mat-divider></mat-divider>
+
+          </div>
+
+          <p *ngIf="!visible.length">
+            No budgets for this month.
+          </p>
+
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+  
